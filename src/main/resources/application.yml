@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: bingo-back
+
+
+
+  profiles:
+    active: ${ENV:dev}
+
+
+
+
