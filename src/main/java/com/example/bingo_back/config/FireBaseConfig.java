@@ -4,6 +4,7 @@ import com.example.bingo_back.repository.SessionEntityRepository;
 import com.example.bingo_back.repository.dbrepos.FirebaseRepository;
 import com.google.auth.oauth2.GoogleCredentials;
 import com.google.cloud.firestore.Firestore;
+import com.google.cloud.firestore.FirestoreOptions;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.FirebaseOptions;
 import com.google.firebase.cloud.FirestoreClient;
@@ -15,6 +16,7 @@ import org.springframework.core.io.FileSystemResource;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.PostConstruct;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 
@@ -23,33 +25,22 @@ import java.io.InputStream;
 public class FireBaseConfig {
 
 
-    @PostConstruct // This forces Spring Boot to automatically run this method on startup
-    public void initialization() {
-        // Points to C:\var\secrets\ServiceAccountKey.json on Windows
-
-        FileSystemResource resource = new FileSystemResource("/var/secrets/ServiceAccountKey.json");
-        System.out.println("REsource exists " + resource.exists());
-        try (InputStream inputStream = resource.getInputStream()) {
-            GoogleCredentials credentials = GoogleCredentials.fromStream(inputStream);
-
-            FirebaseOptions options = new FirebaseOptions.Builder()
-                    .setCredentials(credentials)
-                    .build();
-
-            if (FirebaseApp.getApps().isEmpty()) {
-                FirebaseApp.initializeApp(options);
-                System.out.println("Firebase initialized successfully from file system!");
-            }
-        } catch (Exception e) {
-            System.err.println("Firebase failed to initialize. Make sure the file exists at C:\\var\\secrets\\ServiceAccountKey.json");
-            e.printStackTrace();
-        }
+    @Bean
+    public Firestore firestore() throws IOException {
+        // Path to the service account JSON key file downloaded from Firebase Console
+        FileInputStream serviceAccount = new FileInputStream("/var/secrets/serviceAccountKey.json");
+        System.out.println("Inside Firestore bean creation " + serviceAccount.available());
+        return FirestoreOptions.newBuilder()
+                .setCredentials(GoogleCredentials.fromStream(serviceAccount))
+                .setProjectId("bingobase-cd3cb") // Replace with your exact project ID
+                .build()
+                .getService();
     }
 
 
     @Bean
-    public SessionEntityRepository sessionEntityRepository(){
-        Firestore firestore = FirestoreClient.getFirestore();
+    public SessionEntityRepository sessionEntityRepository() throws IOException {
+        Firestore firestore = firestore();
         return new FirebaseRepository(firestore);
     }
 

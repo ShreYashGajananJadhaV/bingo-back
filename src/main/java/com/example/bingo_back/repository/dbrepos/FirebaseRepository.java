@@ -51,28 +51,26 @@ public class FirebaseRepository implements SessionEntityRepository {
     @Override
     public SessionEntity save(SessionEntity entity, String groupId) {
         try {
-            ApiFuture<Boolean> transactions = fireStore.runTransaction(transaction -> {
-                DocumentReference documentReference = fireStore.collection("sessionentities").document(groupId);
+            DocumentReference documentReference = fireStore.collection("sessionentities").document(groupId);
 
-                    ApiFuture<WriteResult> writeResult = documentReference.set(entity, SetOptions.merge());
-                    WriteResult result = writeResult.get();
-                    System.out.println("Document updated successfully");
-                    return true;
+            // Directly perform the merge operation asynchronously
+            ApiFuture<WriteResult> writeResult = documentReference.set(entity, SetOptions.merge());
 
-            });
-            transactions.get();
+            // Wait for the single write operation to complete
+            WriteResult result = writeResult.get();
+            System.out.println("Document updated successfully at: " + result.getUpdateTime());
+
         } catch (ExecutionException e) {
-            System.out.println("Transaction failed while execution: " + e.getMessage());
-            // Retry the transaction
-            // ...
+            System.out.println("Write failed while execution: " + e.getMessage());
         } catch (InterruptedException e) {
             System.out.println("Document saving interrupted: " + e.getMessage());
-            // Handle document not found error
+            Thread.currentThread().interrupt(); // Restore interrupted status
         } catch (CancellationException e) {
             System.out.println("Document writing cancelled: " + e.getMessage());
         }
         return entity;
     }
+
 
     @Override
     public void delete(String groupId, String name) {
