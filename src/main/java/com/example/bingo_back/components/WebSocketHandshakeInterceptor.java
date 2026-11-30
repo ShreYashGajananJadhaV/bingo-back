@@ -38,7 +38,7 @@ public class WebSocketHandshakeInterceptor implements HandshakeInterceptor {
         String groupId = params_map.get("groupId");
         String name = params_map.get("user");
 
-        ReentrantLock lock = cacheables.getGroupIdLocks().computeIfAbsent(groupId, k -> new ReentrantLock());
+        ReentrantLock lock = cacheables.getGroupIdLocks().computeIfAbsent(groupId, k -> new ReentrantLock(true));
         lock.lock(); // block until the lock is available
         System.out.println("LOCK IS BEING ACQUIRED BY "+name);
         System.out.println(groupId + " " + name);
