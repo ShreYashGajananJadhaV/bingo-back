@@ -38,22 +38,22 @@ public class WebSocketHandshakeInterceptor implements HandshakeInterceptor {
         String groupId = params_map.get("groupId");
         String name = params_map.get("user");
 
-        ReentrantLock lock = cacheables.getGroupIdLocks().computeIfAbsent(groupId, k -> new ReentrantLock(true));
-        lock.lock(); // block until the lock is available
-        System.out.println("LOCK IS BEING ACQUIRED BY "+name);
-        System.out.println(groupId + " " + name);
+        //ReentrantLock lock = cacheables.getGroupIdLocks().computeIfAbsent(groupId, k -> new ReentrantLock(true));
+        //lock.lock(); // block until the lock is available
+        //System.out.println("LOCK IS BEING ACQUIRED BY "+name);
+        //System.out.println(groupId + " " + name);
 
         SessionEntityTracker sessionEntitytracker = cacheables.getTempCache().getOrDefault(groupId, null);
         SessionEntity entity = sessionEntityRepository.findById(groupId);
         if ((entity != null && entity.getPlayers().size() == 2 && !entity.getPlayers().get(0).getName().equals(name) && !entity.getPlayers().get(1).getName().equals(name)) || (sessionEntitytracker != null && sessionEntitytracker.getSessionEntity() != null && sessionEntitytracker.getSessionEntity().getPlayers().size() == 2 && !sessionEntitytracker.getSessionEntity().getPlayers().get(0).getName().equals(name) && !sessionEntitytracker.getSessionEntity().getPlayers().get(1).getName().equals(name))) {
-            System.out.println(name +" is in forbiden response block");
+            //System.out.println(name +" is in forbiden response block");
             response.setStatusCode(HttpStatus.FORBIDDEN);
             response.getBody().write("Forbidden: Group ID already has two players connected.".getBytes());
-            lock.unlock();
+            //lock.unlock();
             return false;
         }
 
-        System.out.println(name+" has surpassed the forbidden block");
+        //System.out.println(name+" has surpassed the forbidden block");
         attributes.put("groupId", groupId);
         attributes.put("name", name);
         return  true;
@@ -96,9 +96,9 @@ public class WebSocketHandshakeInterceptor implements HandshakeInterceptor {
         sessionEntitytracker.setLastTime(System.currentTimeMillis());
         cacheables.getTempCache().put(groupId, sessionEntitytracker);
 
-        ReentrantLock lock = cacheables.getGroupIdLocks().get(groupId);
+        //ReentrantLock lock = cacheables.getGroupIdLocks().get(groupId);
         System.out.println("LOCK IS BEEN REMOVED BY "+name);
-        lock.unlock();
+        //lock.unlock();
 
     }
 
